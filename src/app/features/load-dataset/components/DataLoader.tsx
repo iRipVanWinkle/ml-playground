@@ -36,6 +36,7 @@ export function DataLoader({ disabled, taskType, randomSeed }: DataLoaderProps) 
                 setDataset({
                     ...data,
                     id: state.datasetPath ?? null,
+                    name: state.datasetLabel ?? state.file.name,
                     isImage: state.isImageDataset,
                 });
             }
@@ -48,14 +49,21 @@ export function DataLoader({ disabled, taskType, randomSeed }: DataLoaderProps) 
 
     const handleChangeDataset = async (value: string) => {
         if (value === 'custom') {
-            setState((prev) => ({ ...prev, file: null, datasetPath: 'custom' }));
+            setState((prev) => ({
+                ...prev,
+                file: null,
+                datasetPath: 'custom',
+                datasetLabel: undefined,
+            }));
         } else {
             const file = await createFileFromURL(value, 'dataset.csv');
+            const dataset = datasets.find((option) => option.value === value);
             setState((prev) => ({
                 ...prev,
                 file,
                 datasetPath: value,
-                isImageDataset: datasets.find((dataset) => dataset.value === value)?.isImage,
+                datasetLabel: dataset?.label,
+                isImageDataset: dataset?.isImage,
             }));
         }
     };

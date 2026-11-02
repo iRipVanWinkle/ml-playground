@@ -1,6 +1,13 @@
 import { useEffect, useRef } from 'react';
 import { toast } from 'sonner';
-import { setTrainingReport, setTrainingState, snapshotTrainingSettings } from '@/app/store';
+import {
+    failRun,
+    markRunStopped,
+    setTrainingReport,
+    setTrainingState,
+    snapshotTrainingSettings,
+    startRun,
+} from '@/app/store';
 import type { TrainingWorkerManager, UIToWorkerMessage } from '../workers/types';
 import { WorkerManager } from '@/app/shared/workers/manager';
 import type { TrainingReport } from '@/app/models/types';
@@ -74,6 +81,7 @@ export const useModel = () => {
         });
 
         workerManager.on('error', (error: Error) => {
+            failRun(error.message);
             setTrainingState('error');
             console.error(error);
             toast.error(error.message);
@@ -96,18 +104,23 @@ export const useModel = () => {
         let latest: TrainingReport | null = null;
         let animationFrame: number | null = null;
 
+        const settings = snapshotTrainingSettings();
+        startRun(settings);
+
         workerManager.postMessage({
             type: byStep ? 'train-by-step' : 'train',
-            payload: snapshotTrainingSettings(),
+            payload: settings,
         });
 
         workerRef.current = workerManager;
     };
 
-    const stop = () =>
-        workerRef.current?.postMessageAsync({
+    const stop = () => {
+        markRunStopped();
+        return workerRef.current?.postMessageAsync({
             type: 'stop',
         });
+    };
 
     const pause = () =>
         workerRef.current?.postMessageAsync({

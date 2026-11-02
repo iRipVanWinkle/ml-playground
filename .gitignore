@@ -25,3 +25,7 @@ test-results
 *.njsproj
 *.sln
 *.sw?
+
+# Run explainer: local model weights and generated training data
+public/models/
+tools/explainer/data/

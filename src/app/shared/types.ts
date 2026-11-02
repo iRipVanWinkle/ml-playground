@@ -19,6 +19,8 @@ export type TaskType =
 
 export type Dataset = {
     id: string | null;
+    /** Human-readable name: the prepared dataset's label or the uploaded file name. */
+    name?: string;
     trainInputFeatures: number[][];
     trainTargetLabels: number[][];
     testInputFeatures: number[][];

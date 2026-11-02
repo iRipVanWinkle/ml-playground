@@ -15,6 +15,9 @@ export const {
     setRandomSeed,
 
     setTrainingState,
+    startRun,
+    markRunStopped,
+    failRun,
     setTrainingReport,
 
     snapshotTrainingSettings,

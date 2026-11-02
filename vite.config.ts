@@ -18,6 +18,10 @@ export default defineConfig({
     define: {
         global: 'globalThis', // fix for plotly.js (via has-hover)
     },
+    optimizeDeps: {
+        // Only imported by the explainer worker; pre-bundle it so the first use doesn't reload the dev page
+        include: ['@huggingface/transformers'],
+    },
     resolve: {
         alias: {
             '@': path.resolve(__dirname, './src'),

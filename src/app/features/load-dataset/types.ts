@@ -3,6 +3,7 @@ import type { TaskType } from '@/app/shared/types';
 export type DataSectionState = {
     file: File | null;
     datasetPath?: string;
+    datasetLabel?: string;
     shuffleData: boolean;
     trainTestSplit: number;
     isImageDataset?: boolean;

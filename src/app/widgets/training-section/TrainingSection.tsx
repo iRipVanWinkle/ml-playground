@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Card, Separator } from '@/app/shared/ui';
 import {
     useDataset,
@@ -15,6 +16,9 @@ import {
     TrainingProgress,
 } from '@/app/features/visualize-training';
 import { UserExample } from '@/app/features/user-example';
+import { ExplainRunPanel, isExplainerEnabled } from '@/app/features/explain-run';
+
+const EXPLAINER_ENABLED = isExplainerEnabled();
 
 export function TrainingSection() {
     const state = useTrainingState();
@@ -47,6 +51,12 @@ export function TrainingSection() {
                 ) : (
                     <>
                         {!isInit && <TrainingMetricsGrid modelType={modelType} />}
+
+                        {EXPLAINER_ENABLED && (
+                            <Suspense fallback={null}>
+                                <ExplainRunPanel />
+                            </Suspense>
+                        )}
 
                         <div className="flex flex-col gap-4">
                             <ModelDataPlot

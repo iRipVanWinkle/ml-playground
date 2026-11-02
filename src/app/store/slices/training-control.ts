@@ -4,7 +4,12 @@ import type { TrainingState } from '@/app/shared/types';
 
 type TrainingControlSlice = Pick<
     AppStore,
-    'training' | 'setTrainingState' | 'resetTrainingControls'
+    | 'training'
+    | 'setTrainingState'
+    | 'resetTrainingControls'
+    | 'startRun'
+    | 'markRunStopped'
+    | 'failRun'
 >;
 
 export const createTrainingControlSlice: StateCreator<AppStore, [], [], TrainingControlSlice> = (
@@ -19,4 +24,28 @@ export const createTrainingControlSlice: StateCreator<AppStore, [], [], Training
     resetTrainingControls: (initState?: TrainingState) => ({
         training: { state: initState ?? 'init' },
     }),
+
+    startRun: (settings) =>
+        set((prev) => ({
+            training: { ...prev.training, run: { settings, stoppedByUser: false } },
+        })),
+
+    markRunStopped: () =>
+        set((prev) =>
+            prev.training.run
+                ? {
+                      training: {
+                          ...prev.training,
+                          run: { ...prev.training.run, stoppedByUser: true },
+                      },
+                  }
+                : prev,
+        ),
+
+    failRun: (error) =>
+        set((prev) =>
+            prev.training.run
+                ? { training: { ...prev.training, run: { ...prev.training.run, error } } }
+                : prev,
+        ),
 });

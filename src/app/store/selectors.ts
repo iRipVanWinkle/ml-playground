@@ -23,6 +23,7 @@ export const useRandomSeed = () => useAppStore((s) => s.system.randomSeed);
 
 // Training Control
 export const useTrainingState = () => useAppStore((s) => s.training.state);
+export const useLastRun = () => useAppStore((s) => s.training.run);
 export const useIsTraining = () =>
     useAppStore((s) => s.training.state === 'training' || s.training.state === 'paused');
 
