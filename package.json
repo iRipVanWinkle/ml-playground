@@ -21,7 +21,10 @@
         "test:e2e:headed": "playwright test --headed",
         "test:e2e:debug": "playwright test --debug",
         "check": "npm run lint && npm run format:check && npm run typecheck && npm run test && npm run test:e2e",
-        "preview": "vite preview"
+        "preview": "vite preview",
+        "explainer:runs": "tsx --tsconfig tools/explainer/tsconfig.json tools/explainer/src/runs.ts",
+        "explainer:generate": "tsx --tsconfig tools/explainer/tsconfig.json tools/explainer/src/generate.ts",
+        "explainer:stats": "tsx --tsconfig tools/explainer/tsconfig.json tools/explainer/src/stats.ts"
     },
     "dependencies": {
         "@huggingface/transformers": "^4.3.1",
@@ -58,6 +61,7 @@
         "zustand": "^5.0.6"
     },
     "devDependencies": {
+        "@anthropic-ai/sdk": "^1.4.0",
         "@eslint/js": "^9.25.0",
         "@playwright/test": "^1.55.0",
         "@types/node": "^24.0.3",
