@@ -1,0 +1,13 @@
+[project]
+name = "run-explainer-train"
+version = "0.0.0"
+description = "Fine-tune the run-explainer student model"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "torch==2.15.0",
+    "transformers==5.22.1",
+    "trl==1.17.1",
+    "peft==0.21.2",
+    "datasets==5.1.0",
+    "accelerate==1.15.0",
+]

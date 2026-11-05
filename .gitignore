@@ -29,3 +29,8 @@ test-results
 # Run explainer: local model weights and generated training data
 public/models/
 tools/explainer/data/
+
+MI (Remix)
+
+# Local secrets
+.env

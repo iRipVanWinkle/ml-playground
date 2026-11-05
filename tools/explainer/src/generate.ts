@@ -127,6 +127,7 @@ async function processJob({ run, options }: (typeof jobs)[number]) {
             const call = await callTeacher(messages);
             spent += call.costUsd;
             meta.teacher = call.model;
+            const result = validate(call.text, run.input, options);
             appendFileSync(
                 paths.log,
                 JSON.stringify({
@@ -135,10 +136,10 @@ async function processJob({ run, options }: (typeof jobs)[number]) {
                     model: call.model,
                     usage: call.usage,
                     costUsd: call.costUsd,
+                    errors: result.errors,
                 }) + '\n',
             );
 
-            const result = validate(call.text, run.input, options);
             attempts.push({ text: call.text, errors: result.errors });
             if (result.ok) {
                 meta.repaired = attempt > 0;

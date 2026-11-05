@@ -1,0 +1,6 @@
+.venv/
+.uv-bootstrap/
+.uv-cache/
+.uv-python/
+outputs/
+.hf-cache/

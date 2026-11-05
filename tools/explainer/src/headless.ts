@@ -66,13 +66,19 @@ export async function trainHeadless(spec: RunSpec): Promise<{ record: RunRecord 
         });
         emitter.on('state', (state: string) => {
             if (state !== 'transforming') return;
-            const train = datasetManager.getTrainingData();
-            const test = datasetManager.getTestData();
-            model.prepareFeatures(train.X, true);
-            model.prepareLabels(train.y);
-            if (test) {
-                model.prepareFeatures(test.X);
-                model.prepareLabels(test.y);
+            // A throw here escapes the emitter as an unhandled rejection and kills the whole batch.
+            try {
+                const train = datasetManager.getTrainingData();
+                const test = datasetManager.getTestData();
+                model.prepareFeatures(train.X, true);
+                model.prepareLabels(train.y);
+                if (test) {
+                    model.prepareFeatures(test.X);
+                    model.prepareLabels(test.y);
+                }
+            } catch (error) {
+                errors.push(error instanceof Error ? error.message : String(error));
+                controller.stop();
             }
         });
         emitter.on('callback', (params: { threadId?: number }) => {

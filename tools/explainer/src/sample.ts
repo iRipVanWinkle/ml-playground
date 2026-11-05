@@ -55,6 +55,7 @@ const FAMILIES: Record<ExplainableTask, Family[]> = {
 };
 
 // KNN predicts by scanning the whole training set: 20k rows take ~45 s per run.
+// A depth-2 forest of 10 trees on 20k rows did not finish in 250 s on the CPU backend.
 const SLOW_ROWS = 5000;
 // Iterative models on the largest datasets take 5–50 s per run, so sample them half as often.
 const BIG_ROWS = 1500;
@@ -262,7 +263,7 @@ export function sampleSpec(rng: Rng, metas: DatasetMeta[], index: number, seed: 
 
 function familyFits(family: Family, meta: DatasetMeta): boolean {
     if (!FAMILIES[meta.taskType].includes(family)) return false;
-    if (family === 'knn' && meta.rows > SLOW_ROWS) return false;
+    if ((family === 'knn' || family === 'tree') && meta.rows > SLOW_ROWS) return false;
     return true;
 }
 
