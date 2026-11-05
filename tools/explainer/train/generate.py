@@ -22,6 +22,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--batch-size", type=int, default=8)
     parser.add_argument("--max-new-tokens", type=int, default=520)
     parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument("--stride", type=int, default=1, help="Keep every Nth row (matches verify-onnx.ts).")
+    parser.add_argument("--dtype", choices=["bfloat16", "float32"], default="bfloat16")
     return parser.parse_args()
 
 
@@ -33,9 +35,10 @@ def main() -> None:
     args = parse_args()
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     tokenizer = AutoTokenizer.from_pretrained(args.model, padding_side="left")
-    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=torch.bfloat16).to(device).eval()
+    model = AutoModelForCausalLM.from_pretrained(args.model, dtype=getattr(torch, args.dtype)).to(device).eval()
 
     rows = [json.loads(line) for line in args.data.read_text().splitlines() if line.strip()]
+    rows = rows[:: args.stride]
     if args.limit:
         rows = rows[: args.limit]
     # Longest prompts first keeps batches uniform and padding small.

@@ -1,0 +1,9 @@
+[project]
+name = "run-explainer-export"
+version = "0.0.0"
+description = "Export the fine-tuned run-explainer student to quantized ONNX for Transformers.js"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "onnx-ir>=1.1.0",
+    "optimum-onnx[onnxruntime]",
+]
