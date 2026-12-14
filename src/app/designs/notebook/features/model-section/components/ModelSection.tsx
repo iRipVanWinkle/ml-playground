@@ -10,7 +10,7 @@ export function ModelSection() {
     const modelType = useModelType();
 
     const modelTypes = modelRegistry.getForTask(taskType);
-    console.info(modelType, modelTypes);
+
     const handleChange = (value: string | null) => {
         if (value === null) {
             setModelType(modelTypes[0].key);
