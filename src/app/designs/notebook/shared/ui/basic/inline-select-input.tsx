@@ -62,6 +62,22 @@ import { cn } from '@/app/shared/ui/utils';
  *     </InlineSelectInput.Content>
  * </InlineSelectInput>
  * ```
+ *
+ * Options (select) Example:
+ * ```tsx
+ * <InlineSelectInput value={metric} onValueChange={setMetric}>
+ *     <InlineSelectInput.Trigger placeholder="metric">{metricLabel}</InlineSelectInput.Trigger>
+ *     <InlineSelectInput.Content>
+ *         <InlineSelectInput.Label>Metric</InlineSelectInput.Label>
+ *         <InlineSelectInput.Options>
+ *             <InlineSelectInput.Option value="mse" hint="MSE">average error</InlineSelectInput.Option>
+ *             <InlineSelectInput.Option value="mae" hint="MAE">typical error</InlineSelectInput.Option>
+ *         </InlineSelectInput.Options>
+ *     </InlineSelectInput.Content>
+ * </InlineSelectInput>
+ * ```
+ * Picking an option commits the value and closes the popover; pass `closeOnSelect={false}`
+ * on an Option to keep it open, e.g. when other controls in the same popover follow.
  */
 
 type InlineSelectInputValue = string | number | boolean;
@@ -517,6 +533,108 @@ function InlineSelectInputToggle({
     );
 }
 
+type InlineSelectInputOptionsProps = React.ComponentProps<'div'>;
+
+function InlineSelectInputOptions({
+    className,
+    onKeyDown,
+    ...props
+}: InlineSelectInputOptionsProps) {
+    const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+        onKeyDown?.(e);
+        if (e.defaultPrevented) return;
+
+        const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+        if (step === 0) return;
+
+        const options = Array.from(
+            e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="option"]:not(:disabled)'),
+        );
+        const currentIndex = options.findIndex((option) => option === document.activeElement);
+        const nextIndex = (currentIndex + step + options.length) % options.length;
+
+        e.preventDefault();
+        options[nextIndex]?.focus();
+    };
+
+    return (
+        <div
+            role="listbox"
+            data-slot="inline-select-input-options"
+            onKeyDown={handleKeyDown}
+            className={cn('-mx-1 flex flex-col gap-0.5', className)}
+            {...props}
+        />
+    );
+}
+
+type InlineSelectInputOptionProps = Omit<React.ComponentProps<'button'>, 'value'> & {
+    value: InlineSelectInputValue;
+    /** Secondary label shown on the right — the technical name behind the plain-language option. */
+    hint?: React.ReactNode;
+    /** Close the popover after this option is picked. Defaults to true. */
+    closeOnSelect?: boolean;
+};
+
+function InlineSelectInputOption({
+    className,
+    value,
+    hint,
+    closeOnSelect = true,
+    children,
+    disabled: disabledProp,
+    onClick,
+    ...props
+}: InlineSelectInputOptionProps) {
+    const {
+        value: contextValue,
+        onValueChange,
+        setOpen,
+        disabled: contextDisabled,
+    } = useInlineSelectInputContext();
+    const disabled = disabledProp ?? contextDisabled;
+    const selected = contextValue === value;
+
+    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+        onClick?.(e);
+        if (e.defaultPrevented) return;
+        onValueChange?.(value);
+        if (closeOnSelect) setOpen(false);
+    };
+
+    return (
+        <button
+            type="button"
+            role="option"
+            aria-selected={selected}
+            data-slot="inline-select-input-option"
+            data-state={selected ? 'checked' : 'unchecked'}
+            autoFocus={selected}
+            disabled={disabled}
+            onClick={handleClick}
+            className={cn(
+                'group/option flex w-full cursor-pointer items-baseline justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left',
+                'text-sm font-medium outline-none select-none transition-colors',
+                'hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground',
+                'data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground',
+                'disabled:cursor-not-allowed disabled:opacity-50',
+                className,
+            )}
+            {...props}
+        >
+            <span>{children}</span>
+            {hint !== undefined && (
+                <span
+                    data-slot="inline-select-input-option-hint"
+                    className="font-mono text-[11px] font-normal whitespace-nowrap text-muted-foreground group-data-[state=checked]/option:text-inherit group-data-[state=checked]/option:opacity-70"
+                >
+                    {hint}
+                </span>
+            )}
+        </button>
+    );
+}
+
 type InlineSelectInputHintProps = React.ComponentProps<'div'>;
 
 function InlineSelectInputHint({ className, ...props }: InlineSelectInputHintProps) {
@@ -578,6 +696,8 @@ const InlineSelectInput = Object.assign(InlineSelectInputRoot, {
     Toggle: InlineSelectInputToggle,
     Toggler: InlineSelectInputToggle,
     Switch: InlineSelectInputToggle,
+    Options: InlineSelectInputOptions,
+    Option: InlineSelectInputOption,
     Hint: InlineSelectInputHint,
     Footer: InlineSelectInputFooter,
     Done: InlineSelectInputDone,
@@ -594,6 +714,8 @@ export {
     type InlineSelectInputInputProps,
     type InlineSelectInputRangeProps,
     type InlineSelectInputToggleProps,
+    type InlineSelectInputOptionsProps,
+    type InlineSelectInputOptionProps,
     type InlineSelectInputHintProps,
     type InlineSelectInputFooterProps,
     type InlineSelectInputDoneProps,

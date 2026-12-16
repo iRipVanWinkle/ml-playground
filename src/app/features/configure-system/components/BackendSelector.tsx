@@ -1,6 +1,5 @@
 import { Field, Select } from '@/app/shared/ui';
-import { AVAILABLE_BACKENDS, BACKEND_LABELS } from '../constants';
-import { useBackendDetection } from '../libs';
+import { useBackendOptions } from '@/app/shared/backend-detection';
 import { setBackend, useBackend } from '@/app/store';
 
 export type BackendSelectorProps = {
@@ -8,17 +7,8 @@ export type BackendSelectorProps = {
 };
 
 export function BackendSelector({ disabled }: BackendSelectorProps) {
-    const { backendInfo } = useBackendDetection();
-    const { supported = [], current } = backendInfo;
+    const { options } = useBackendOptions();
     const backend = useBackend();
-
-    const availableBackendOptions = [
-        {
-            value: 'auto',
-            label: current ? `Default (${BACKEND_LABELS[current] ?? current})` : 'Default',
-        },
-        ...AVAILABLE_BACKENDS.filter(({ value }) => supported.includes(value)),
-    ];
 
     return (
         <Field label="TensorFlow Backend" htmlFor="tensorflowBackendSelect">
@@ -31,7 +21,7 @@ export function BackendSelector({ disabled }: BackendSelectorProps) {
                     <Select.Value placeholder="Select TensorFlow Backend" />
                 </Select.Trigger>
                 <Select.Content>
-                    {availableBackendOptions.map((model) => (
+                    {options.map((model) => (
                         <Select.Item key={model.value} value={model.value}>
                             {model.label}
                         </Select.Item>

@@ -1,13 +1,17 @@
 import { useState } from 'react';
 import { InlineSelect, InlineSelectInput, Section, StepNum, Table } from '../../../shared';
 import {
+    setBackend,
     setDataset,
     setRandomSeed,
+    useBackend,
     useDataset,
     useIsTraining,
     useRandomSeed,
     useTaskType,
 } from '@/app/store';
+import { BACKEND_LABELS, useBackendOptions } from '@/app/shared/backend-detection';
+import type { TensorBackend } from '@/app/shared/types';
 import { getDatasetsForTask } from '@/app/features/load-dataset';
 import { createFileFromURL } from '@/app/features/load-dataset/libs/file-fetcher';
 import { extractFeatures } from '@/app/features/load-dataset/libs/extract-features';
@@ -16,6 +20,8 @@ export function DatasetSection() {
     const taskType = useTaskType();
     const dataset = useDataset();
     const randomSeed = useRandomSeed();
+    const backend = useBackend();
+    const { options: backendOptions, defaultLabel: defaultBackendLabel } = useBackendOptions();
     const isTraining = useIsTraining();
     const [isLoading, setIsLoading] = useState(false);
     const [trainTestSplit, setTrainTestSplit] = useState(80);
@@ -30,6 +36,10 @@ export function DatasetSection() {
     const remainingRows = totalRows - previewCount;
     const headers = dataset.headers;
     const targetName = headers[0];
+    const backendLabel =
+        backend === 'auto'
+            ? (defaultBackendLabel ?? 'the default backend')
+            : (BACKEND_LABELS[backend] ?? backend);
 
     const loadDataset = async (
         datasetValue: string,
@@ -89,6 +99,10 @@ export function DatasetSection() {
         if (selectedDataset) {
             void loadDataset(selectedDataset.value, nextSplit, randomSeed, shuffleData);
         }
+    };
+
+    const handleBackendChange = (value: string | number | boolean) => {
+        setBackend(value as TensorBackend);
     };
 
     return (
@@ -244,8 +258,33 @@ export function DatasetSection() {
                             </InlineSelectInput.Footer>
                         </InlineSelectInput.Content>
                     </InlineSelectInput>{' '}
-                    between training and held-out test. Training runs on WebGPU — everything stays
-                    in your browser, no data leaves this tab.
+                    between training and held-out test. Training runs on{' '}
+                    <InlineSelectInput
+                        value={backend}
+                        onValueChange={handleBackendChange}
+                        disabled={isTraining}
+                    >
+                        <InlineSelectInput.Trigger placeholder="backend">
+                            {backendLabel}
+                        </InlineSelectInput.Trigger>
+                        <InlineSelectInput.Content>
+                            <InlineSelectInput.Label>TensorFlow backend</InlineSelectInput.Label>
+                            <InlineSelectInput.Options>
+                                {backendOptions.map((option) => (
+                                    <InlineSelectInput.Option
+                                        key={option.value}
+                                        value={option.value}
+                                    >
+                                        {option.label}
+                                    </InlineSelectInput.Option>
+                                ))}
+                            </InlineSelectInput.Options>
+                            <InlineSelectInput.Hint>
+                                Only backends supported by this browser are listed
+                            </InlineSelectInput.Hint>
+                        </InlineSelectInput.Content>
+                    </InlineSelectInput>{' '}
+                    — everything stays in your browser, no data leaves this tab.
                 </p>
             </Section.Body>
         </Section>

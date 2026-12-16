@@ -1,1 +1,0 @@
-export { useBackendDetection } from './useBackendDetection';
